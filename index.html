@@ -1,0 +1,632 @@
+<html lang="ko"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio — UI/UX Designer</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100;200;300;400;700;900&amp;family=Noto+Sans:wght@100;200;300;400;700;900&amp;family=DM+Mono:wght@300&amp;display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root { --bg:#0d0d0d; --text:#f0f0f0; --muted:#666; --line:#2a2a2a; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: 'Noto Sans KR', 'Noto Sans', sans-serif; font-weight: 300; overflow-x: hidden; }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 22px 64px;
+  background: rgba(13,13,13,0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.nav-name { font-family:'DM Mono',monospace; font-size:11px; letter-spacing:0.18em; color:var(--muted); text-transform:uppercase; }
+.nav-links { display:flex; gap:40px; list-style:none; }
+.nav-links a { font-family:'DM Mono',monospace; font-size:11px; letter-spacing:0.15em; text-transform:uppercase; color:var(--muted); text-decoration:none; transition:color 0.2s; }
+.nav-links a:hover { color:var(--text); }
+
+/* HAMBURGER */
+.hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; background:none; border:none; padding:4px; z-index:300; }
+.hamburger span { display:block; width:22px; height:1px; background:#f0f0f0; transition:transform 0.3s,opacity 0.3s; }
+.hamburger.open span:nth-child(1) { transform:translateY(6px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity:0; }
+.hamburger.open span:nth-child(3) { transform:translateY(-6px) rotate(-45deg); }
+
+/* MOBILE MENU */
+.mobile-menu { display:none; position:fixed; inset:0; background:#0d0d0d; z-index:250; flex-direction:column; justify-content:center; align-items:center; gap:52px; }
+.mobile-menu.open { display:flex; }
+.mobile-menu a { font-family:'Noto Sans','Noto Sans KR',sans-serif; font-size:52px; font-weight:900; letter-spacing:-0.02em; color:var(--text); text-decoration:none; transition:opacity 0.2s; }
+.mobile-menu a:hover { opacity:0.35; }
+
+/* HERO */
+#hero {
+  min-height: 100vh;
+  padding: 100px 64px 80px;
+  display: flex; flex-direction: column;
+  position: relative; overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+
+.hero-top {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 0; position: relative; z-index:2;
+}
+
+.hero-sup {
+  font-family:'DM Mono',monospace; font-size:11px; letter-spacing:0.22em;
+  text-transform:uppercase; color:var(--muted);
+  display:flex; align-items:center; gap:14px;
+}
+.hero-sup::before { content:''; display:inline-block; width:20px; height:1px; background:var(--muted); }
+
+.hero-title-wrap {
+  position: relative; z-index:2;
+  margin-top: -10px;
+}
+.hero-title {
+  font-family:'Noto Sans', 'Noto Sans KR', sans-serif;
+  font-size: clamp(72px, 10.5vw, 148px);
+  line-height: 0.93; letter-spacing:-0.02em;
+  font-weight: 900;
+}
+.hero-title .ghost { color:transparent; -webkit-text-stroke:1px #555; font-weight:900; }
+.hero-title .tm { font-size:0.16em; vertical-align:super; letter-spacing:0; color:var(--muted); font-weight:300; }
+
+/* VENN DIAGRAM */
+.venn-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: 420px;
+  margin: 0 -64px;
+  z-index: 1;
+}
+
+.venn-svg {
+  width: 100%;
+  max-width: 860px;
+  height: auto;
+}
+
+/* circle label styles inside SVG handled inline */
+
+.hero-bottom {
+  display:flex; justify-content:space-between; align-items:flex-end;
+  position:relative; z-index:2; margin-top: 0;
+}
+.hero-desc { font-size:14px; color:var(--muted); max-width:320px; line-height:1.95; }
+.hero-badge { font-family:'DM Mono',monospace; font-size:11px; letter-spacing:0.15em; color:var(--muted); text-align:right; line-height:1.9; }
+
+/* overlaid description on venn */
+.venn-wrap { position: relative; }
+.venn-desc {
+  position: absolute;
+  top: 12%;
+  left: 3%;
+  font-size: 13px;
+  color: #f0f0f0;
+  line-height: 2;
+  font-weight: 300;
+  font-family: 'Noto Sans KR', 'Noto Sans', sans-serif;
+  pointer-events: none;
+}
+
+/* SECTIONS */
+section { padding:100px 64px; }
+
+.sec-header {
+  display:flex; align-items:baseline; gap:24px;
+  margin-bottom:60px;
+  border-bottom:1px solid var(--line); padding-bottom:18px;
+}
+.sec-num { font-family:'DM Mono',monospace; font-size:11px; color:var(--muted); letter-spacing:0.15em; }
+.sec-title { font-family:'Noto Sans','Noto Sans KR',sans-serif; font-size:clamp(38px,5vw,58px); font-weight:900; letter-spacing:-0.02em; line-height:1; }
+
+/* SKILLS */
+#skills { border-bottom:1px solid var(--line); }
+.skills-grid { display:grid; grid-template-columns:repeat(5,1fr); position:relative; overflow:visible; }
+.skills-circle {
+  position:absolute; top:50%; right:-60px; transform:translateY(-50%);
+  width:260px; height:260px; border-radius:50%;
+  border:1px solid var(--line); pointer-events:none; z-index:0;
+}
+.skill-item { padding:36px 26px; border-right:1px solid var(--line); position:relative; z-index:1; }
+.skill-item:last-child { border-right:none; }
+.skill-num { font-family:'DM Mono',monospace; font-size:10px; color:var(--muted); letter-spacing:0.15em; margin-bottom:20px; display:block; }
+.skill-name { font-family:'Noto Sans','Noto Sans KR',sans-serif; font-size:18px; font-weight:700; letter-spacing:-0.01em; margin-bottom:12px; line-height:1.3; }
+.skill-desc { font-size:14px; color:var(--muted); line-height:1.85; }
+
+/* PORTFOLIO */
+#portfolio { border-bottom:1px solid var(--line); }
+.portfolio-grid { display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid var(--line); border-left:1px solid var(--line); }
+.portfolio-item { border-right:1px solid var(--line); border-bottom:1px solid var(--line); overflow:hidden; }
+.portfolio-thumb {
+  width:100%; height:240px; overflow:hidden;
+  background:#1a1a1a; position:relative;
+}
+.portfolio-thumb iframe {
+  position: absolute;
+  top: 0; left: 0;
+  width: 1280px;
+  height: 900px;
+  transform: scale(0.285);
+  transform-origin: top left;
+  pointer-events: none;
+  border: none;
+}
+.portfolio-info { padding:18px 22px; display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--line); }
+.portfolio-name { font-family:'DM Mono',monospace; font-size:11px; color:var(--muted); letter-spacing:0.07em; }
+.portfolio-link { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:var(--text); text-decoration:none; border-bottom:1px solid #f0f0f0; padding-bottom:1px; transition:opacity 0.2s; }
+.portfolio-link:hover { opacity:0.35; }
+
+/* STRENGTHS */
+#strengths { border-bottom:1px solid var(--line); position:relative; overflow:hidden; }
+.str-circle {
+  position:absolute; bottom:-140px; right:-100px;
+  width:520px; height:520px; border-radius:50%;
+  border:1px solid var(--line); pointer-events:none;
+}
+.strengths-grid { display:grid; grid-template-columns:1fr 1fr; border-top:1px solid var(--line); border-left:1px solid var(--line); }
+.strength-item { padding:48px 44px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); }
+.strength-label { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--muted); margin-bottom:16px; display:block; }
+.strength-head { font-family:'Noto Sans','Noto Sans KR',sans-serif; font-size:32px; font-weight:900; letter-spacing:-0.02em; margin-bottom:14px; }
+.strength-body { font-size:13px; color:#aaa; line-height:1.95; }
+
+/* TOOLS */
+#tools { padding-bottom:80px; }
+.tools-wrap { display:flex; flex-wrap:wrap; gap:10px; }
+.tool-tag { font-family:'DM Mono',monospace; font-size:11px; letter-spacing:0.08em; padding:9px 20px; border:1px solid var(--line); color:var(--muted); transition:border-color 0.2s,color 0.2s; }
+.tool-tag:hover { border-color:var(--text); color:var(--text); }
+
+/* FOOTER */
+footer { border-top:1px solid var(--line); padding:28px 64px; display:flex; justify-content:space-between; align-items:center; }
+footer p { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:0.15em; color:var(--muted); text-transform:uppercase; }
+
+/* FADE */
+.fade { opacity:0; transform:translateY(14px); transition:opacity 0.65s ease, transform 0.65s ease; }
+.fade.visible { opacity:1; transform:none; }
+
+/* RESPONSIVE */
+@media (max-width: 960px) {
+  nav { padding:20px 28px; }
+  .nav-links { display:none; }
+  .hamburger { display:flex; }
+  section { padding:72px 28px; }
+  #hero { padding:100px 28px 60px; }
+  .venn-wrap { margin:0 -28px; min-height:280px; }
+  .hero-bottom { flex-direction:column; align-items:flex-start; gap:24px; }
+  .skills-grid { grid-template-columns:repeat(2,1fr); }
+  .skill-item { border-bottom:1px solid var(--line); }
+  .skills-circle { display:none; }
+  .portfolio-grid { grid-template-columns:1fr 1fr; }
+  .strengths-grid { grid-template-columns:1fr; }
+  .str-circle { display:none; }
+  footer { flex-direction:column; gap:10px; padding:24px 28px; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-name">UI/UX Designer · 20Y</span>
+  <ul class="nav-links">
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#portfolio">Portfolio</a></li>
+    <li><a href="#strengths">Strengths</a></li>
+    <li><a href="#tools">Tools</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="메뉴">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#skills" class="menu-link">Skills</a>
+  <a href="#portfolio" class="menu-link">Portfolio</a>
+  <a href="#strengths" class="menu-link">Strengths</a>
+  <a href="#tools" class="menu-link">Tools</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+
+  <div class="hero-top fade visible">
+    <div class="hero-title-wrap">
+      <div class="hero-title">
+        <div>Design</div>
+        <div class="ghost">Thinking<span class="tm">TM</span></div>
+      </div>
+    </div>
+    <div class="hero-sup">Senior UI/UX Designer</div>
+  </div>
+
+  <!-- VENN DIAGRAM -->
+  <div class="venn-wrap fade visible" style="transition-delay:0.12s">
+    <svg class="venn-svg" viewBox="0 0 860 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+      <!-- dashed outer guide circle -->
+      <circle cx="430" cy="200" r="195" stroke="#222" stroke-width="1" stroke-dasharray="4 6"></circle>
+
+      <!-- Circle 1: Desirability (left) -->
+      <circle cx="295" cy="190" r="160" stroke="#444" stroke-width="1"></circle>
+      <!-- Circle 2: Feasibility (right) -->
+      <circle cx="565" cy="190" r="160" stroke="#444" stroke-width="1"></circle>
+      <!-- Circle 3: Viability (bottom center) -->
+      <circle cx="430" cy="310" r="160" stroke="#444" stroke-width="1"></circle>
+
+      <!-- center plus marker -->
+      <line x1="428" y1="238" x2="432" y2="238" stroke="#444" stroke-width="1"></line>
+      <line x1="430" y1="236" x2="430" y2="240" stroke="#444" stroke-width="1"></line>
+
+      <!-- 01 Desirability -->
+      <text x="170" y="162" font-family="'DM Mono', monospace" font-size="10" fill="#555" letter-spacing="2">01</text>
+      <text x="148" y="192" font-family="'Noto Sans', sans-serif" font-weight="900" font-size="30" fill="#f0f0f0">Desirability</text>
+      <text x="158" y="212" font-family="'Noto Sans KR', sans-serif" font-size="11" fill="#666">사람이 원하는가</text>
+
+      <!-- 02 Feasibility -->
+      <text x="584" y="162" font-family="'DM Mono', monospace" font-size="10" fill="#555" letter-spacing="2">02</text>
+      <text x="576" y="192" font-family="'Noto Sans', sans-serif" font-weight="900" font-size="30" fill="#f0f0f0">Feasibility</text>
+      <text x="584" y="212" font-family="'Noto Sans KR', sans-serif" font-size="11" fill="#666">기술적으로 가능한가</text>
+
+      <!-- 03 Viability -->
+      <text x="394" y="368" font-family="'DM Mono', monospace" font-size="10" fill="#555" letter-spacing="2">03</text>
+      <text x="366" y="396" font-family="'Noto Sans', sans-serif" font-weight="900" font-size="30" fill="#f0f0f0">Viability</text>
+      <text x="362" y="416" font-family="'Noto Sans KR', sans-serif" font-size="11" fill="#666">비즈니스로 지속 가능한가</text>
+
+      <!-- Innovation (center) -->
+      <text x="430" y="232" font-family="'DM Mono', monospace" font-size="9" fill="#444" letter-spacing="1" text-anchor="middle">Innovation</text>
+
+    </svg>
+
+    <!-- desc text overlaid on diagram -->
+    <div class="venn-desc">사용자 중심의 시각으로<br>브랜드와 서비스를 만들어온<br>다기능형 리더입니다.</div>
+  </div>
+
+  <div class="hero-bottom fade visible" style="transition-delay:0.24s">
+    <p class="hero-desc-hidden"></p>
+    <div class="hero-badge">2005 → 2025<br>20 Years Experience</div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="sec-header fade">
+    <span class="sec-num">01</span>
+    <h2 class="sec-title">Skills</h2>
+  </div>
+  <div class="skills-grid">
+    <div class="skills-circle"></div>
+    <div class="skill-item fade">
+      <span class="skill-num">01</span>
+      <div class="skill-name">Service<br>Operations</div>
+      <div class="skill-desc">기획·디자인·개발 3개 팀 총괄 운영, 일정 조율 및 품질 관리</div>
+    </div>
+    <div class="skill-item fade" style="transition-delay:0.05s">
+      <span class="skill-num">02</span>
+      <div class="skill-name">UI/UX<br>Design</div>
+      <div class="skill-desc">사용자 중심 인터페이스 설계, 앱·웹 구조 설계, Brand VI 정립</div>
+    </div>
+    <div class="skill-item fade" style="transition-delay:0.1s">
+      <span class="skill-num">03</span>
+      <div class="skill-name">AI Service<br>Planning</div>
+      <div class="skill-desc">AI 메모, AI 컨버세이션 등 언어교육 특화 AI 기능 기획 및 런칭</div>
+    </div>
+    <div class="skill-item fade" style="transition-delay:0.15s">
+      <span class="skill-num">04</span>
+      <div class="skill-name">Web<br>Publishing</div>
+      <div class="skill-desc">HTML/CSS 기반 실무 퍼블리싱, 프론트엔드 개발자 협업</div>
+    </div>
+    <div class="skill-item fade" style="transition-delay:0.2s">
+      <span class="skill-num">05</span>
+      <div class="skill-name">Marketing<br>Design</div>
+      <div class="skill-desc">배너·브로슈어·영상 등 멀티채널 시각 콘텐츠 기획·제작</div>
+    </div>
+  </div>
+</section>
+
+<!-- PORTFOLIO -->
+<section id="portfolio">
+  <div class="sec-header fade">
+    <span class="sec-num">02</span>
+    <h2 class="sec-title">Portfolio</h2>
+  </div>
+  <div class="portfolio-grid">
+
+    <div class="portfolio-item fade">
+      <div class="portfolio-thumb"><iframe src="http://m.design.spicus.com/b2b/biz/main/main_20190604.html" scrolling="no" tabindex="-1" style="transform: scale(0.417969); width: 1280px; height: 574px;"></iframe></div>
+      <div class="portfolio-info">
+        <span class="portfolio-name">B2B Main 2019</span>
+        <a class="portfolio-link" href="http://m.design.spicus.com/b2b/biz/main/main_20190604.html" target="_blank">View →</a>
+      </div>
+    </div>
+
+    <div class="portfolio-item fade" style="transition-delay:0.05s">
+      <div class="portfolio-thumb"><iframe src="http://m.design.spicus.com/b2b/B2B_landing_2024/ad_landing.html" scrolling="no" tabindex="-1" style="transform: scale(0.417969); width: 1280px; height: 574px;"></iframe></div>
+      <div class="portfolio-info">
+        <span class="portfolio-name">B2B Landing 2024</span>
+        <a class="portfolio-link" href="http://m.design.spicus.com/b2b/B2B_landing_2024/ad_landing.html" target="_blank">View →</a>
+      </div>
+    </div>
+
+    <div class="portfolio-item fade" style="transition-delay:0.1s">
+      <div class="portfolio-thumb"><iframe src="http://m.design.spicus.com/b2b/businessPro/html/v1.html" scrolling="no" tabindex="-1" style="transform: scale(0.417969); width: 1280px; height: 574px;"></iframe></div>
+      <div class="portfolio-info">
+        <span class="portfolio-name">Business Pro</span>
+        <a class="portfolio-link" href="http://m.design.spicus.com/b2b/businessPro/html/v1.html" target="_blank">View →</a>
+      </div>
+    </div>
+
+    <div class="portfolio-item fade">
+      <div class="portfolio-thumb"><iframe src="http://m.design.spicus.com/test/junior/index.html" scrolling="no" tabindex="-1" style="transform: scale(0.417969); width: 1280px; height: 574px;"></iframe></div>
+      <div class="portfolio-info">
+        <span class="portfolio-name">Junior</span>
+        <a class="portfolio-link" href="http://m.design.spicus.com/test/junior/index.html" target="_blank">View →</a>
+      </div>
+    </div>
+
+    <div class="portfolio-item fade" style="transition-delay:0.05s">
+      <div class="portfolio-thumb"><iframe src="http://m.design.spicus.com/test/spicus_ai_PT_landing/index_ai_pt.html" scrolling="no" tabindex="-1" style="transform: scale(0.417969); width: 1280px; height: 574px;"></iframe></div>
+      <div class="portfolio-info">
+        <span class="portfolio-name">AI PT Landing</span>
+        <a class="portfolio-link" href="http://m.design.spicus.com/test/spicus_ai_PT_landing/index_ai_pt.html" target="_blank">View →</a>
+      </div>
+    </div>
+
+    <div class="portfolio-item fade" style="transition-delay:0.1s">
+      <div class="portfolio-thumb"><iframe src="http://m.design.spicus.com/test/tutor_site/index.html" scrolling="no" tabindex="-1" style="transform: scale(0.417969); width: 1280px; height: 574px;"></iframe></div>
+      <div class="portfolio-info">
+        <span class="portfolio-name">Tutor Site</span>
+        <a class="portfolio-link" href="http://m.design.spicus.com/test/tutor_site/index.html" target="_blank">View →</a>
+      </div>
+    </div>
+
+    <div class="portfolio-item fade">
+      <div class="portfolio-thumb"><iframe src="http://m.design.spicus.com/getsmart/getsmart-landing-v10.html" scrolling="no" tabindex="-1" style="transform: scale(0.417969); width: 1280px; height: 574px;"></iframe></div>
+      <div class="portfolio-info">
+        <span class="portfolio-name">GetSmart Landing</span>
+        <a class="portfolio-link" href="http://m.design.spicus.com/getsmart/getsmart-landing-v10.html" target="_blank">View →</a>
+      </div>
+    </div>
+
+    <div class="portfolio-item fade" style="transition-delay:0.05s">
+      <div class="portfolio-thumb"><iframe src="http://m.design.spicus.com/promotion/landing2023/index.html" scrolling="no" tabindex="-1" style="transform: scale(0.417969); width: 1280px; height: 574px;"></iframe></div>
+      <div class="portfolio-info">
+        <span class="portfolio-name">Promotion 2023</span>
+        <a class="portfolio-link" href="http://m.design.spicus.com/promotion/landing2023/index.html" target="_blank">View →</a>
+      </div>
+    </div>
+
+    <div class="portfolio-item fade" style="transition-delay:0.1s">
+      <div class="portfolio-thumb"><iframe src="http://m.design.spicus.com/promotion/biz_landing_2024/biz-landing.html" scrolling="no" tabindex="-1" style="transform: scale(0.417969); width: 1280px; height: 574px;"></iframe></div>
+      <div class="portfolio-info">
+        <span class="portfolio-name">Biz Landing 2024</span>
+        <a class="portfolio-link" href="http://m.design.spicus.com/promotion/biz_landing_2024/biz-landing.html" target="_blank">View →</a>
+      </div>
+    </div>
+
+    <div class="portfolio-item fade">
+      <div class="portfolio-thumb"><iframe src="https://corp.spicus.com/" scrolling="no" tabindex="-1" style="transform: scale(0.417969); width: 1280px; height: 574px;"></iframe></div>
+      <div class="portfolio-info">
+        <span class="portfolio-name">Corp Site</span>
+        <a class="portfolio-link" href="https://corp.spicus.com/" target="_blank">View →</a>
+      </div>
+    </div>
+
+    <div class="portfolio-item fade" style="transition-delay:0.05s">
+      <div class="portfolio-thumb"><iframe src="https://www.spicus.com" scrolling="no" tabindex="-1" style="transform: scale(0.417969); width: 1280px; height: 574px;"></iframe></div>
+      <div class="portfolio-info">
+        <span class="portfolio-name">Spicus.com</span>
+        <a class="portfolio-link" href="https://www.spicus.com" target="_blank">View →</a>
+      </div>
+    </div>
+
+    <div class="portfolio-item fade" style="transition-delay:0.1s">
+      <div class="portfolio-thumb"><iframe src="http://m.design.spicus.com/promotion/new_20220421/landing/ad_landing.html" scrolling="no" tabindex="-1" style="transform: scale(0.417969); width: 1280px; height: 574px;"></iframe></div>
+      <div class="portfolio-info">
+        <span class="portfolio-name">Promotion 2022</span>
+        <a class="portfolio-link" href="http://m.design.spicus.com/promotion/new_20220421/landing/ad_landing.html" target="_blank">View →</a>
+      </div>
+    </div>
+
+    <div class="portfolio-item fade">
+      <div class="portfolio-thumb"><iframe src="http://m.design.spicus.com/PC_html/event/event_junior_weekly_camp.html" scrolling="no" tabindex="-1" style="transform: scale(0.417969); width: 1280px; height: 574px;"></iframe></div>
+      <div class="portfolio-info">
+        <span class="portfolio-name">Junior Weekly Camp</span>
+        <a class="portfolio-link" href="http://m.design.spicus.com/PC_html/event/event_junior_weekly_camp.html" target="_blank">View →</a>
+      </div>
+    </div>
+
+    <div class="portfolio-item fade" style="transition-delay:0.05s">
+      <div class="portfolio-thumb"><iframe src="http://m.design.spicus.com/PC_html/event/event_black_friday_2025.html" scrolling="no" tabindex="-1" style="transform: scale(0.417969); width: 1280px; height: 574px;"></iframe></div>
+      <div class="portfolio-info">
+        <span class="portfolio-name">Black Friday 2025</span>
+        <a class="portfolio-link" href="http://m.design.spicus.com/PC_html/event/event_black_friday_2025.html" target="_blank">View →</a>
+      </div>
+    </div>
+
+    <div class="portfolio-item fade" style="transition-delay:0.1s">
+      <div class="portfolio-thumb"><iframe src="http://m.design.spicus.com/PC_html/event/event_junior_black_friday.html" scrolling="no" tabindex="-1" style="transform: scale(0.417969); width: 1280px; height: 574px;"></iframe></div>
+      <div class="portfolio-info">
+        <span class="portfolio-name">Junior Black Friday</span>
+        <a class="portfolio-link" href="http://m.design.spicus.com/PC_html/event/event_junior_black_friday.html" target="_blank">View →</a>
+      </div>
+    </div>
+
+    <div class="portfolio-item fade">
+      <div class="portfolio-thumb"><iframe src="http://m.design.spicus.com/PC_html/event/event_samsungpkg_galaxywatch8.html" scrolling="no" tabindex="-1" style="transform: scale(0.417969); width: 1280px; height: 574px;"></iframe></div>
+      <div class="portfolio-info">
+        <span class="portfolio-name">Samsung Galaxy Watch 8</span>
+        <a class="portfolio-link" href="http://m.design.spicus.com/PC_html/event/event_samsungpkg_galaxywatch8.html" target="_blank">View →</a>
+      </div>
+    </div>
+
+    <div class="portfolio-item fade" style="transition-delay:0.05s">
+      <div class="portfolio-thumb"><iframe src="http://m.design.spicus.com/PC_html/event/event_ai_literacy_class2.html" scrolling="no" tabindex="-1" style="transform: scale(0.417969); width: 1280px; height: 574px;"></iframe></div>
+      <div class="portfolio-info">
+        <span class="portfolio-name">AI Literacy Class 2</span>
+        <a class="portfolio-link" href="http://m.design.spicus.com/PC_html/event/event_ai_literacy_class2.html" target="_blank">View →</a>
+      </div>
+    </div>
+
+    <div class="portfolio-item fade" style="transition-delay:0.1s">
+      <div class="portfolio-thumb"><iframe src="http://m.design.spicus.com/PC_html/event/event_spicusmas_2024_2.html" scrolling="no" tabindex="-1" style="transform: scale(0.417969); width: 1280px; height: 574px;"></iframe></div>
+      <div class="portfolio-info">
+        <span class="portfolio-name">Spicusmas 2024</span>
+        <a class="portfolio-link" href="http://m.design.spicus.com/PC_html/event/event_spicusmas_2024_2.html" target="_blank">View →</a>
+      </div>
+    </div>
+
+    <div class="portfolio-item fade">
+      <div class="portfolio-thumb"><iframe src="http://m.design.spicus.com/PC_html/event/event_feedback_gemini_coupon.html" scrolling="no" tabindex="-1" style="transform: scale(0.417969); width: 1280px; height: 574px;"></iframe></div>
+      <div class="portfolio-info">
+        <span class="portfolio-name">Feedback Gemini Coupon</span>
+        <a class="portfolio-link" href="http://m.design.spicus.com/PC_html/event/event_feedback_gemini_coupon.html" target="_blank">View →</a>
+      </div>
+    </div>
+	   <div class="portfolio-item fade">
+      <div class="portfolio-thumb"><iframe src="http://m.design.spicus.com/promotion/junior_landing/junior_landing_2025_v3.html" scrolling="no" tabindex="-1" style="transform: scale(0.417969); width: 1280px; height: 574px;"></iframe></div>
+      <div class="portfolio-info">
+        <span class="portfolio-name">Feedback Gemini Coupon</span>
+        <a class="portfolio-link" href="http://m.design.spicus.com/promotion/junior_landing/junior_landing_2025_v3.html" target="_blank">View →</a>
+      </div>
+    </div>
+	   <div class="portfolio-item fade">
+      <div class="portfolio-thumb"><iframe src="http://m.design.spicus.com/promotion/SMC_landing/smc.html" scrolling="no" tabindex="-1" style="transform: scale(0.417969); width: 1280px; height: 574px;"></iframe></div>
+      <div class="portfolio-info">
+        <span class="portfolio-name">Feedback Gemini Coupon</span>
+        <a class="portfolio-link" href="http://m.design.spicus.com/promotion/SMC_landing/smc.html" target="_blank">View →</a>
+      </div>
+    </div>
+	   <div class="portfolio-item fade">
+      <div class="portfolio-thumb"><iframe src="http://m.design.spicus.com/promotion/free_landing_2022/landing.html" scrolling="no" tabindex="-1" style="transform: scale(0.417969); width: 1280px; height: 574px;"></iframe></div>
+      <div class="portfolio-info">
+        <span class="portfolio-name">Feedback Gemini Coupon</span>
+        <a class="portfolio-link" href="http://m.design.spicus.com/promotion/free_landing_2022/landing.html" target="_blank">View →</a>
+      </div>
+    </div>
+	   <div class="portfolio-item fade">
+      <div class="portfolio-thumb"><iframe src="http://m.design.spicus.com/promotion/new_20220421/landing/ad_landing2.html" scrolling="no" tabindex="-1" style="transform: scale(0.417969); width: 1280px; height: 574px;"></iframe></div>
+      <div class="portfolio-info">
+        <span class="portfolio-name">Feedback Gemini Coupon</span>
+        <a class="portfolio-link" href="http://m.design.spicus.com/promotion/new_20220421/landing/ad_landing2.html" target="_blank">View →</a>
+      </div>
+    </div>
+	   <div class="portfolio-item fade">
+      <div class="portfolio-thumb"><iframe src="http://m.design.spicus.com/promotion/ad_intergration_landing/ad_landing_20211229.html" scrolling="no" tabindex="-1" style="transform: scale(0.417969); width: 1280px; height: 574px;"></iframe></div>
+      <div class="portfolio-info">
+        <span class="portfolio-name">Feedback Gemini Coupon</span>
+        <a class="portfolio-link" href="http://m.design.spicus.com/promotion/ad_intergration_landing/ad_landing_20211229.html" target="_blank">View →</a>
+      </div>
+    </div>
+
+	  
+
+  </div>
+</section>
+
+<!-- STRENGTHS -->
+<section id="strengths">
+  <div class="str-circle"></div>
+  <div class="sec-header fade">
+    <span class="sec-num">03</span>
+    <h2 class="sec-title">Strengths</h2>
+  </div>
+  <div class="strengths-grid">
+    <div class="strength-item fade">
+      <span class="strength-label">01 · Leadership</span>
+      <div class="strength-head">Strategy</div>
+      <p class="strength-body">창립 초기부터 조직과 함께 성장하며 프로젝트 단위에서 조직 전체 운영까지 책임진 실전형 리더</p>
+    </div>
+    <div class="strength-item fade" style="transition-delay:0.06s">
+      <span class="strength-label">02 · Design &amp; Ops</span>
+      <div class="strength-head">Design</div>
+      <p class="strength-body">디자인과 실무 운영 모두에 깊은 이해를 바탕으로 사용자 중심 서비스 기획과 개선 주도</p>
+    </div>
+    <div class="strength-item fade" style="transition-delay:0.12s">
+      <span class="strength-label">03 · AI Driven</span>
+      <div class="strength-head">Growth</div>
+      <p class="strength-body">기술 트렌드(AI 등)를 빠르게 반영해 실질적 교육 효과를 높이는 서비스 기획력 보유</p>
+    </div>
+    <div class="strength-item fade" style="transition-delay:0.18s">
+      <span class="strength-label">04 · Multi-functional</span>
+      <div class="strength-head">System</div>
+      <p class="strength-body">실무와 매니지먼트 역량을 겸비한 다기능형 리더로서 다양한 채널과 매체에서 결과물 제작</p>
+    </div>
+  </div>
+</section>
+
+<!-- TOOLS -->
+<section id="tools">
+  <div class="sec-header fade">
+    <span class="sec-num">04</span>
+    <h2 class="sec-title">Tools &amp; Skills</h2>
+  </div>
+  <div class="tools-wrap fade" style="transition-delay:0.1s">
+    <span class="tool-tag">Photoshop</span>
+    <span class="tool-tag">Illustrator</span>
+    <span class="tool-tag">Premiere Pro</span>
+    <span class="tool-tag">HTML</span>
+    <span class="tool-tag">CSS</span>
+    <span class="tool-tag">일정 관리</span>
+    <span class="tool-tag">부서 간 커뮤니케이션</span>
+  </div>
+</section>
+
+<footer>
+  <p>UI/UX Designer · 20 Years Experience</p>
+  <p>© 2025 Portfolio</p>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.fade').forEach(el => observer.observe(el));
+
+  window.addEventListener('load', () => {
+    document.querySelectorAll('#hero .fade').forEach(el => el.classList.add('visible'));
+  });
+
+  const NAV_H = 70;
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', function(e) {
+      const href = this.getAttribute('href');
+      if (href === '#') return;
+      const target = document.querySelector(href);
+      if (!target) return;
+      e.preventDefault();
+      window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - NAV_H, behavior: 'smooth' });
+    });
+  });
+
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+    document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+  });
+  document.querySelectorAll('.menu-link').forEach(link => {
+    link.addEventListener('click', () => {
+      hamburger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+      document.body.style.overflow = '';
+    });
+  });
+  // Fit iframe thumbnails to container width
+  function fitThumbs() {
+    document.querySelectorAll('.portfolio-thumb').forEach(thumb => {
+      const iframe = thumb.querySelector('iframe');
+      if (!iframe) return;
+      const containerW = thumb.offsetWidth;
+      const scale = containerW / 1280;
+      iframe.style.transform = `scale(${scale})`;
+      iframe.style.width = '1280px';
+      iframe.style.height = Math.round(thumb.offsetHeight / scale) + 'px';
+    });
+  }
+  window.addEventListener('load', fitThumbs);
+  window.addEventListener('resize', fitThumbs);
+</script>
+
+</body></html>
